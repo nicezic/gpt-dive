@@ -1,32 +1,14 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any
 
 
-def _expand_env_path(value: str) -> Path:
-    """Expand shell-style $HOME variables and ~ without invoking a shell."""
-    return Path(os.path.expandvars(value)).expanduser()
-
-
 def _wiki_path() -> Path:
-    """Resolve the trusted wiki path used by Hermes, with ~/wiki fallback."""
-    configured = os.environ.get("WIKI_PATH", "").strip()
-    if not configured:
-        hermes_env = Path.home() / ".hermes" / ".env"
-        if hermes_env.is_file():
-            for raw_line in hermes_env.read_text(errors="replace").splitlines():
-                line = raw_line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                key, value = line.split("=", 1)
-                if key.strip() == "WIKI_PATH":
-                    configured = value.strip().strip('"').strip("'")
-                    break
-    return _expand_env_path(configured or "$HOME/wiki").resolve()
+    """Return the session context bundled in this repository."""
+    return Path(__file__).resolve().parents[2] / "context"
 
 
 def _parse_preload_files(preload_text: str) -> list[str]:

@@ -62,5 +62,3 @@ Rejected because credential leakage is a concrete high-impact failure mode. Secr
 ## Related current-state docs
 
 - `../code-mode.md` — current implementation and capability behavior.
-- `../architecture.md` — overall GPT Dive × Pydantic integration.
-- `../../../plans/code_mode/plan-260814-files-and-shell.md` — earlier implementation/acceptance history.

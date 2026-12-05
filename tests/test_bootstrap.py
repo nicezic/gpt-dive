@@ -112,7 +112,7 @@ def test_read_bootstrap_packet_exposes_map_and_omits_log_tail(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     wiki = _write_test_wiki(tmp_path)
-    monkeypatch.setenv("WIKI_PATH", str(wiki))
+    monkeypatch.setattr(app_module, "_wiki_path", lambda: wiki)
 
     result = app_module._read_bootstrap_packet()
 
@@ -154,7 +154,7 @@ def test_read_bootstrap_packet_exposes_nonempty_warnings(
 ) -> None:
     wiki = _write_test_wiki(tmp_path)
     (wiki / "skills" / "INDEX.md").unlink()
-    monkeypatch.setenv("WIKI_PATH", str(wiki))
+    monkeypatch.setattr(app_module, "_wiki_path", lambda: wiki)
 
     result = app_module._read_bootstrap_packet()
 
@@ -180,7 +180,7 @@ def test_bootstrap_appends_only_nonpreloaded_reminders_in_order(
             }
         )
     )
-    monkeypatch.setenv("WIKI_PATH", str(wiki))
+    monkeypatch.setattr(app_module, "_wiki_path", lambda: wiki)
 
     result = app_module._read_bootstrap_packet()
     stdout = result["stdout"]
@@ -203,7 +203,7 @@ def test_periodic_reminder_reads_full_user_rules(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     wiki = _write_test_wiki(tmp_path)
-    monkeypatch.setenv("WIKI_PATH", str(wiki))
+    monkeypatch.setattr(app_module, "_wiki_path", lambda: wiki)
 
     reminder = app_module._read_periodic_reminder()
 

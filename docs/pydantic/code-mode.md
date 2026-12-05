@@ -19,7 +19,7 @@ code_mode_worker
 fresh Monty runtime + fresh CallableRegistry
         │
         ▼
-15 capabilities
+16 capabilities
 ```
 
 Durability and Task publication are outside Monty. There are no Task lifecycle capabilities inside the registry.
@@ -162,8 +162,8 @@ This bundle is distinct from the direct Code Mode registry. Both share lower sec
 
 ```text
 outer Runtime
-├─ 100s inline wait
-├─ 110s MCP response deadline
+├─ 114s inline wait
+├─ 117s MCP response deadline
 ├─ 43190s work cutoff (12h - 10s)
 └─ 43200s absolute lifetime (12h)
 
@@ -196,5 +196,3 @@ Changes to Code Mode should prove:
   - Awaited shell, environment, budget, spool, and return contract.
 - `docs/runtime/architecture.md`, `docs/runtime/timeouts.md`
   - Outer Execution, Task, and deadline ownership that Monty inherits.
-- `docs/pydantic/tool-output-limits.md`
-  - Separate output-boundary detail for subagent Harness tools.

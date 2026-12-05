@@ -75,8 +75,6 @@ Playwright is deliberately **input-only**. It does not scrape assistant output, 
 
 The E2E probe passed. A persistent CDP connection also removed the repeated approval prompt seen with one-shot browser attachments.
 
-Evidence: `../../plans/conduit/room/2026-08-11-web-sol-e2e.md`.
-
 ## 5. Private Lanes Were Considered and Rejected as the Default
 
 An intermediate design treated SOL and OPUS as separate private contexts with explicit user relay.

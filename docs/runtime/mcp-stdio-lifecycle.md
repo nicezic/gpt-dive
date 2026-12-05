@@ -1,6 +1,6 @@
 # MCP stdio lifecycle and diagnostics
 
-This is the operational SSOT for diagnosing the `tunnel-client -> GPT Dive` stdio boundary. Detailed implementation work belongs in `plans/plan-260819-mcp-stdio-cancellation-debug.md`.
+This is the operational SSOT for diagnosing the `tunnel-client -> GPT Dive` stdio boundary.
 
 ## Runtime contract
 

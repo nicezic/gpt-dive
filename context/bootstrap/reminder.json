@@ -1,0 +1,8 @@
+{
+  "interval": 12,
+  "reminder_files": [
+    {"path": "USER_RULES.md", "section": "Pre-action recheck"},
+    {"path": "workflow/code-mode-reminder.md"},
+    {"path": "skills/INDEX.md", "section": "Skill selection"}
+  ]
+}

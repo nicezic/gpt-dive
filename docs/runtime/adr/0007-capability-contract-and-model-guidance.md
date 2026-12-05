@@ -41,4 +41,4 @@ Wiki `bootstrap`에는 안전·승인·워크플로의 짧은 원칙만 둔다. 
 
 ## Ownership
 
-구현: `src/gpt_dive/code_capabilities.py`, `code_runtime.py`, `app.py`. 실제 AI 사용 안내: `~/wiki/workflow/code-mode.md`. Codex 조사 근거는 이전 Runtime ADR 0010의 Git 이력에 보존한다. 기존 ADR 0010(typed declaration)과 0007(최소 안내)은 이 결정으로 통합했다.
+구현: `src/gpt_dive/code_capabilities.py`, `code_runtime.py`, `app.py`. 실제 AI 사용 안내: [context/workflow/code-mode.md](../../../context/workflow/code-mode.md). Codex 조사 근거는 이전 Runtime ADR 0010의 Git 이력에 보존한다. 기존 ADR 0010(typed declaration)과 0007(최소 안내)은 이 결정으로 통합했다.

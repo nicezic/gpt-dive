@@ -1,0 +1,12 @@
+{
+  "preload_files": [
+    "bootstrap/intro.md",
+    "USER_RULES.md",
+    "workflow/gpt-dive.md",
+    "workflow/code-mode.md",
+    "workflow/code-mode-CAPABILITIES-map.md",
+    "workflow/search.md",
+    "workflow/code-mode-reminder.md",
+    "skills/INDEX.md"
+  ]
+}

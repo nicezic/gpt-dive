@@ -1,10 +1,10 @@
-# GPT Dive
+# GPT Dive (archived)
 
-**A local MCP runtime that lets ChatGPT Web work in the user's WSL2 environment without tying a job's lifetime to one MCP response.**
+> **Archived on 2026-12-06.** OpenAI no longer shares a usage pool between ChatGPT Web and Codex, and the OpenAI subscription behind this project has been cancelled. GPT Dive is no longer used, so this repository is kept only as a record.
 
-GPT Dive runs user-requested work as durable local Executions. ChatGPT can orchestrate files, shell commands, and AI workers through a typed **Pydantic Monty Code Mode**; host access flows through registered capabilities rather than arbitrary Python imports.
+GPT Dive was a local MCP server that let ChatGPT Web work in the user's WSL2 environment through OpenAI's Secure MCP Tunnel, without tying a job's lifetime to one MCP response. Work ran as durable local Executions: SQLite owned the lifecycle, an isolated Worker ran a typed **Pydantic Monty Code Mode** program, and host access went through registered capabilities.
 
-## How it fits together
+## How it fit together
 
 ~~~text
 ChatGPT Web
@@ -12,97 +12,51 @@ ChatGPT Web
     ▼
 GPT Dive MCP (bootstrap / code_mode / task / wsl_exec)
     │
-    ├─ bootstrap ───────────► trusted ~/wiki context
-    ├─ code_mode ───────────► SQLite Execution lifecycle
-    │                             │
-    │                             ▼
-    │                         isolated Worker
-    │                             │
-    │                             ▼
-    │                         Monty + typed capabilities
-    │                             ├─ files / commands
-    │                             ├─ AI workers / peer review
-    │                             └─ Conduit Room emission (legacy council_emit)
+    ├─ bootstrap ───────────► context/ session preload
+    ├─ code_mode ───────────► SQLite Execution → isolated Worker → Monty + capabilities
+    │                             (files, commands, AI workers, peer review)
     └─ task ────────────────► published Task awareness and result pickup
 
-Conduit ──────────────────► single conversation / collaboration product
-    ├─ @c transport ───────► shared Execution / Task + Redis events
-    └─ Room ───────────────► USER / SOL / OPUS Git discussion + Svelte UI
+Conduit ──────────────────► @c transport (Redis events) + Room (USER / SOL / OPUS Git discussion, Svelte UI)
 ~~~
-
-**Why durable?** A Web/MCP response may time out or disconnect while local work is still running. GPT Dive records the Execution before starting user code; SQLite is the lifecycle authority, and recovery does not automatically replay side effects. Inline completion and Task publication are delivery choices for the same Execution.
-
-## MCP surface
 
 | Tool | Purpose |
 |---|---|
-| `bootstrap` | Load the configured trusted Wiki preload packet for a fresh session. |
-| `code_mode` | Execute one fresh Monty program with typed local capabilities. `label` and `code` are required; `delivery=auto` waits briefly, while `delivery=task` publishes a Task. |
-| `task` | `list`, `get`, `cancel`, or `dismiss` a published Task using its `execution_id`. Result pickup is non-destructive. |
-| `wsl_exec` | Bounded emergency raw-shell fallback, outside the durable Code Mode lifecycle. |
+| `bootstrap` | Return the session preload listed in `context/bootstrap/preload.json`. |
+| `code_mode` | Run one fresh Monty program with typed local capabilities; `delivery=auto` waits briefly, `delivery=task` publishes a Task. |
+| `task` | `list`, `get`, `cancel` or `dismiss` a published Task by `execution_id`. |
+| `wsl_exec` | Bounded raw-shell fallback outside the durable lifecycle; needs explicit user approval. |
 
-**Code Mode is not ordinary CPython.** The executable code uses Monty's supported Python subset; filesystem, commands, and external models are accessed through registered capabilities. Each Execution starts with fresh Monty state. Capability signatures come from **live generated declarations**, not from a copied list in this README. `CWD` and `CAPABILITIES` are injected; `PAYLOAD` is available when supplied.
+Every 12 tool calls the server also appends the sections listed in `context/bootstrap/reminder.json`. The `context/` files lived in `~/wiki` until the archive.
 
-The outer MCP tool schema owns its accepted arguments. See [Code Mode integration](docs/pydantic/code-mode.md) for the implementation contract and `~/wiki/workflow/code-mode.md` for AI-facing usage rules.
+## Reviving it
 
-## Ownership and documentation
+Needs Python 3.14, `uv`, a ChatGPT plan with developer-mode MCP connectors, and OpenAI's `tunnel-client`.
 
-~~~text
-GPT Dive Runtime
-  owns: Execution / Worker / Task / TrackedTasks
-        SQLite lifecycle, deadlines, recovery, local capabilities
-               ▲
-               │ reuses execution and passive task awareness
-Conduit
-  ├─ Transport: conversation protocol, Redis event delivery, @c
-  └─ Room:      human-steered USER / SOL / OPUS conversation,
-                Git transcript, input-only Web SOL bridge, Svelte UI
-  uses: GPT Dive Runtime lifecycle and Pydantic AI workers
-~~~
+1. `uv sync --python 3.14`
+2. Run it over stdio: `uv run --locked --no-sync python -m gpt_dive` (it reads the session context from `context/` in this repository).
+3. Connect it to ChatGPT Web through Secure MCP Tunnel: start from `docs/conduit/runtime/tunnel-client.yaml.example` and follow [Developer mode and MCP connectors in ChatGPT](https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt). Background: `context/reference/openai/secure-mcp-tunnel.md`.
+4. AI workers read provider keys from the environment (`docs/pydantic/providers.md`); service restarts and troubleshooting are in `docs/runtime/operations.md`.
 
-**A Task is not a second job or a second ID.** Runtime owns its lifecycle; Conduit projects the same Runtime-owned TrackedTasks and does not create an independent Task store. Canonical terminology lives in [Runtime Context](docs/runtime/CONTEXT.md) and [Conduit Context](docs/conduit/CONTEXT.md).
+Checks: `uv run --locked --no-sync pytest -q tests/`, `ruff check .`, `pyright src`.
 
-| Read when you need… | Source of truth |
+## Where things are
+
+| Need | Source |
 |---|---|
-| Current Execution/Worker/Task architecture | [Runtime architecture](docs/runtime/architecture.md) |
-| Execution terminology and invariants | [Runtime Context](docs/runtime/CONTEXT.md) |
-| Conduit language and protocol ownership | [Conduit Context](docs/conduit/CONTEXT.md) and [Conduit README](docs/conduit/README.md) |
-| Code Mode, filesystem, and capability integration | [Pydantic Code Mode](docs/pydantic/code-mode.md) |
-| Provider aliases and Pydantic AI integration | [Providers](docs/pydantic/providers.md) |
-| Conduit Room and collaborative discussion | [Room README](docs/conduit/room/README.md) |
-| Service operation, restart, evidence, troubleshooting | [Runtime operations](docs/runtime/operations.md) and [timeouts](docs/runtime/timeouts.md) |
-| Architecture decisions and ownership | [ADR index](docs/ADR.md) |
-
-For **current behavior**, prefer source, tests, and the live MCP contract over historical plans, ADR records, or previous-session handoffs. Wiki preload configuration determines what a new AI session actually receives; repository docs are not loaded automatically.
-
-## Development
-
-Requires **Python 3.14** and `uv`. The running MCP tunnel, credentials, and local systemd services are deployment concerns described in [operations](docs/runtime/operations.md).
-
-~~~bash
-uv sync --python 3.14
-uv run --locked --no-sync pytest -q tests/
-uv run --locked --no-sync ruff check .
-uv run --locked --no-sync ruff format --check .
-uv run --locked --no-sync pyright src
-~~~
-
-To run the MCP server directly on its standard I/O transport:
-
-~~~bash
-uv run --locked --no-sync python -m gpt_dive
-~~~
-
-The pytest suite disables **real Pydantic AI model requests**; production model requests use their configured providers and credentials.
-
-## Repository layout
+| Execution / Worker / Task architecture | [docs/runtime/architecture.md](docs/runtime/architecture.md), [CONTEXT](docs/runtime/CONTEXT.md) |
+| Timeouts and operations | [timeouts](docs/runtime/timeouts.md), [operations](docs/runtime/operations.md) |
+| Code Mode implementation contract | [docs/pydantic/code-mode.md](docs/pydantic/code-mode.md) |
+| Code Mode rules the AI followed | [context/workflow/code-mode.md](context/workflow/code-mode.md) |
+| Providers and Pydantic AI | [docs/pydantic/providers.md](docs/pydantic/providers.md) |
+| Conduit and Room | [docs/conduit/README.md](docs/conduit/README.md), [Room](docs/conduit/room/README.md) |
+| Decisions | [docs/ADR.md](docs/ADR.md) |
 
 ~~~text
-src/gpt_dive/       MCP server, Monty, Runtime, Conduit transport + Room
-web/                Conduit Room frontend (Svelte)
-docs/runtime/       execution behavior, operations, and decision records
-docs/pydantic/      Monty, Harness, providers, and capability contracts
-docs/conduit/       conversation/event protocol, Room docs, and Conduit decisions
-tests/              offline regression and runtime contract tests
-plans/              selected historical and open implementation plans
+src/gpt_dive/   MCP server, Monty runtime, Conduit transport + Room
+context/        session preload, reminders and skills the ChatGPT session read
+docs/           runtime, Pydantic/Code Mode and Conduit docs and ADRs
+tests/          offline regression and contract tests
+web/            Conduit Room frontend (Svelte)
+gbrain/         Pydantic docs index tooling
 ~~~

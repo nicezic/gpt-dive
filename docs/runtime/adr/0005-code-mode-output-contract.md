@@ -27,7 +27,7 @@ Capability 결과(내부 데이터, 자동 절단 금지)
 - `task(get)`도 같은 최종 전송 제한을 받는다. 이를 반복 호출하는 것은 축약·복구 수단이 아니다.
 - 결과의 원문 구간은 기존 Execution 보존 파일을 읽는 Code Mode `read_execution_result` Capability로 조회하며, `next_offset`을 사용한다. 별도의 MCP Tool·Task·DB는 만들지 않는다.
 - `print()`는 최종 결과 전달 수단이 아니다. 현행 Code Mode는 print 출력을 AI 결과로 전달하지 않는다.
-- `run_command`의 stdout/stderr와 최종 Monty `result`는 서로 다른 데이터다. 실행 요약·증거의 소유권은 [ADR 0008](0008-raw-execution-evidence-recovery.md)에서 구분한다.
+- `run_command`의 stdout/stderr와 최종 Monty `result`는 서로 다른 데이터다.
 - 출력 필드의 어휘는 `status`, `result`, `error`로 일관되게 사용한다. `tracked_tasks`는 result 안이 아닌 별도 인지 필드다.
 
 ## Why

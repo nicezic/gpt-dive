@@ -49,7 +49,5 @@ The Room server exposes `/api/state`, `/api/turn`, and `/api/retry` alongside th
 | [Room v1 spec](spec.md) | Historical implementation and acceptance record |
 | [Start/reopen direction](startup.md) | Future usability improvements, not delivered |
 | [Chat/session investigation](chat-session-context.md) | Historical OPUS context investigation |
-| [Web SOL experiment](../../../experiments/conduit/room_web_sol_e2e/README.md) | Proven Edge input / MCP+Git output boundary |
-| [Implementation tickets](../../../plans/conduit/room/2026-08-12-council-v3-tickets.md) | Historical completed steps |
 
 The Room UI and `@c` event stream are currently separate entrypoints. A single Conduit UI is a future integration, not current behavior.

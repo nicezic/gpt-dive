@@ -45,8 +45,6 @@ USER controls To SOL / To OPUS
 
 Council v1 passed Python/room protocol tests, real OPUS review, Svelte UI build/E2E and real Web SOL input→MCP→Git output on 2026-08-12. Key implementation deviations: the SOL bridge has explicit lifecycle rather than generic ten-minute detached timeout; REST instead of WebSocket; `council_emit(expected_head=...)` handles races; port 8791 avoided an occupied local port; Git CLI was preferred over another Git library.
 
-The original implementation tickets and Web SOL proof remain in [plans](../../../plans/conduit/room/2026-08-12-council-v3-tickets.md) and [experiment](../../../experiments/conduit/room_web_sol_e2e/README.md); the complete 2026-08-12 specification is recoverable in Git history.
-
 ## Deferred
 
 Room creation/reopen, cross-turn OPUS working-memory persistence, context compaction, multi-room navigation, an integrated `@c` event UI and any autonomous discussion workflow **were not delivered** by v1. See [startup](startup.md) and [chat context issue](chat-session-context.md) for the remaining questions.

@@ -16,18 +16,12 @@ Keep here:
 
 Keep elsewhere:
 
-- Web SOL operating rules: `~/wiki/workflow/code-mode.md` and `~/wiki/workflow/code-mode-CAPABILITIES-map.md`.
-- Cross-component AI Orchestra policy: `~/wiki/workflow/orchestra/`.
-- Verified reusable Pydantic concepts: `~/wiki/pydantic/handbook/`.
-- Ongoing Pydantic study/incubation: `~/wiki/pydantic/study/`.
-- One-change implementation history and acceptance: `plans/`.
+- Web SOL operating rules: [context/workflow/code-mode.md](../../context/workflow/code-mode.md) and [context/workflow/code-mode-CAPABILITIES-map.md](../../context/workflow/code-mode-CAPABILITIES-map.md).
 
 ## Documents
 
-- `architecture.md` — Pydantic adoption → current GPT Dive integration, including major customizations and their Why.
 - `code-mode.md` — Code Mode registry, FileSystem/Shell wiring, workspace boundaries, lifecycle, and model-facing contract.
 - `peer-review.md` — peer-review lane behind Code Mode `peer_review(...)`, review-packet guidance, read-only inspection boundary, and experimental acceptance lessons.
-- `tool-output-limits.md` — SubAgent ToolOutputLimits policy and the distinct Code Mode final-output spill seam.
 - `providers.md` — provider/model alias integration roles and repository ownership boundaries.
 - `adr/README.md` — ADR admission rule and scope boundary.
 - `adr/0004-code-mode-host-filesystem-policy.md` — Code Mode host filesystem policy: broad non-secret reads/writes across the host, with shared credential/secret denial.

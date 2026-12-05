@@ -41,6 +41,6 @@ code_mode(label, code, delivery=auto|task)
 
 ## Ownership
 
-실제 시간과 cleanup은 [timeouts](../timeouts.md), 상태·복구는 [CONTEXT](../CONTEXT.md) 및 [operations](../operations.md), 출력의 의미는 [ADR 0005](0005-code-mode-output-contract.md), 수동 polling 없는 인지는 [ADR 0006](0006-tracked-tasks-connector-projection.md)에서 확인한다. 미구현 독립 AGY MCP 도구는 [계획](../../../plans/runtime/2026-08-30-top-level-durable-agy-worker.md)으로만 보존한다.
+실제 시간과 cleanup은 [timeouts](../timeouts.md), 상태·복구는 [CONTEXT](../CONTEXT.md) 및 [operations](../operations.md), 출력의 의미는 [ADR 0005](0005-code-mode-output-contract.md), 수동 polling 없는 인지는 [ADR 0006](0006-tracked-tasks-connector-projection.md)에서 확인한다.
 
 2026-08~09의 명칭 전환(이전 ADR 0009)과 대체 실행 방식의 증거는 Git 이력에 보존한다.

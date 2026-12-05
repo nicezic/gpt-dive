@@ -2,7 +2,7 @@
 
 > Status: **Draft / experimental**
 > Updated: 2026-10-08
-> Scope: GPT Dive implementation contract. Workflow policy SSOT is `~/wiki/skills/web/peer-review.md`.
+> Scope: GPT Dive implementation contract. Workflow policy SSOT is [context/skills/web/peer-review.md](../../context/skills/web/peer-review.md).
 
 ## Purpose
 
@@ -164,6 +164,6 @@ The actual paid route runs only in an outer `code_mode(label="Peer review: …",
 
 ## References
 
-- Workflow SSOT: `~/wiki/skills/web/peer-review.md`
-- Design rationale: `~/wiki/skills/web/peer-review-adr.md`
+- Workflow SSOT: [context/skills/web/peer-review.md](../../context/skills/web/peer-review.md)
+- Design rationale: [context/skills/web/peer-review-adr.md](../../context/skills/web/peer-review-adr.md)
 - Model routing: `~/gpt-dive/src/gpt_dive/model_registry.py`

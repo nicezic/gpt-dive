@@ -37,7 +37,7 @@ No server-initiated wakeup or separate Task database is necessary. `execution_id
 
 ## Constraints reviewers must receive
 
-- Optimize **Web SOL as the primary engineer**, not an imaginary local substitute. Paid model quotas, provider costs and preferences are volatile: check `~/wiki/user/models-and-providers.md` for current facts instead of caching old model names here.
+- Optimize **Web SOL as the primary engineer**, not an imaginary local substitute. Paid model quotas, provider costs and preferences are volatile: check current facts instead of caching old model names here.
 - Preserve **parallel productivity**: SOL can reason while AGY/OPUS/local commands work.
 - Current transport/connector capabilities need live verification after changes; historical canary acceptance is not a guarantee for a new session.
 - Reuse the one Runtime `Execution` and Task awareness projection. A second scheduler/task store or speculative ACP/MCP Tasks implementation adds complexity without confirmed need.

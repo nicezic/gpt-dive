@@ -24,4 +24,4 @@ ChatGPT Web / agent runtime → optional ACP adapter
 | [mmonad/codex-acp-gateway](https://github.com/mmonad/codex-acp-gateway) | Gateway as a protocol adapter, not an agent replacement. |
 | [rebornix/Agmente](https://github.com/rebornix/Agmente) | Persistent remote session client patterns. |
 
-Conduit currently implements an `@c` MCP transport with Redis events and a separate Git Room. ACP support is **experimental**, not a reason to add alternate protocol and session layers now. Experiments are in `experiments/conduit_acp_stdio/` and `experiments/conduit_acp_projection/`.
+Conduit currently implements an `@c` MCP transport with Redis events and a separate Git Room. ACP support is **experimental**, not a reason to add alternate protocol and session layers now.

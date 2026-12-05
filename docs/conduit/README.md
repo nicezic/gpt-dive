@@ -76,4 +76,4 @@ Conduit does not duplicate Runtime's Task store. Git is authoritative for Room t
 | Redis/NDJSON event format | [NDJSON reference](ndjson-ref.md) |
 | Tunnel and consumer service templates | [Runtime templates](runtime/) |
 
-Current source and tests override historical plans and specs. Room code is in `src/gpt_dive/conduit/room/`; transport code is in `src/gpt_dive/conduit/`; the existing Room frontend stays in `web/`. Experiments and implementation history are grouped under `experiments/conduit/` and `plans/conduit/`.
+Current source and tests override historical plans and specs. Room code is in `src/gpt_dive/conduit/room/`; transport code is in `src/gpt_dive/conduit/`; the existing Room frontend stays in `web/`.

@@ -37,10 +37,8 @@ Removing or rotating a provider is the same table plus the credential store. Sub
 
 ## Credentials
 
-Credential SSOT and scoped injection policy: `~/wiki/reference/security/credentials.md`.
-
 For local AI calls prefer `creds run ai -- ...` so provider secrets are injected only into the child process that needs them. Do not expose secret values to Monty `CAPABILITIES`, model prompts, Wiki, logs, or diagnostics.
 
 ## Evidence
 
-Provider compatibility probes/history remain under `~/labs/pydantic-ai-harness-course/playground/provider_compat/`; older Test Flight notes are retired under `~/wiki/pydantic/study/retired/test-flight/`. Live compatibility must be rechecked when provider or Pydantic versions change.
+Provider compatibility probes/history remain under `~/labs/pydantic-ai-harness-course/playground/provider_compat/`. Live compatibility must be rechecked when provider or Pydantic versions change.
