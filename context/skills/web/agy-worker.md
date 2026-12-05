@@ -1,84 +1,39 @@
 ---
 name: agy-worker
-description: Delegate substantial independent read-only research, review, or repository investigation from Web SOL to Google Antigravity through GPT Dive's agy_worker capability.
+description: Delegate substantial independent read-only research, review, or repository investigation from ChatGPT Web to Google Antigravity through GPT Dive's agy_worker capability.
+disable-model-invocation: true
 ---
 
 # AGY Worker
 
-Use AGY when a fresh independent context is materially useful. Web SOL remains the supervisor and final decision owner.
+Use AGY when a fresh independent context is materially useful. Web SOL stays the supervisor and final decision owner.
 
 ## Route
 
 ```text
 Web SOL
-  │
   └─ code_mode
        └─ agy_worker(...)
             └─ official agy CLI
                  └─ Gemini 4 Hydrogen (the only model this account can reach)
 ```
 
-`agy_worker` is a read-only Antigravity worker running in plan mode. It is not an implementation executor and does not inherit the Web conversation.
+`agy_worker` is read-only and runs in plan mode. It does not inherit the Web conversation.
 
 ## Dispatch
 
-Before delegating, follow the user-authorization rule in `~/wiki/workflow/code-mode-reminder.md`.
-
-Give the worker the smallest sufficient task context:
-
-- goal and expected output;
-- working directory;
-- important current facts that are expensive to rediscover;
-- exact files/constraints only when they materially help.
-
-Prefer current repo and `~/wiki` authorities over remembered conversation summaries. Do not dump broad history or the whole conversation into the prompt.
-
-Normal call:
+Paid delegation and the model choice need their own explicit user approval (`workflow/code-mode-reminder.md`). Give the worker the smallest sufficient context: goal and expected output, working directory, current facts that are expensive to rediscover, and exact files/constraints only when they help. Never dump the conversation or broad history; prefer current repo sources over remembered summaries.
 
 ```python
-result = await agy_worker(
-    task=PAYLOAD,
-    cwd=CWD,
-)
+result = await agy_worker(task=PAYLOAD, cwd=CWD)
 result
 ```
 
-Do not specify `model=` unless a particular verified model is required. The current GPT Dive default is Gemini 4 Hydrogen, and it is the only model this account can reach (the Gemini AI Pro plan is not a paid tier, so Carbon and Neon stay closed), so `model=` has no useful alternative today. Exact live parameters and model availability still come from the generated capability contract and `agy models`.
+Do not pass `model=` while Gemini 4 Hydrogen is the only reachable model. Live parameters come from the generated capability contract and `agy models`. GPT Dive Runtime owns the child budget (360 s), so do not invent a timeout.
 
-## Inline vs Task-aware
+## Inline vs Task
 
-```text
-quick / bounded
-  → code_mode(delivery="auto")
-      → await agy_worker(...)
-
-independent / long / continue other work now
-  → code_mode(label="AGY: <short task>", delivery="task")
-      → await agy_worker(...)
-```
-
-Durability belongs to the outer Code Mode Execution. Do not create AGY-specific start/status/result/cancel APIs.
-
-For a published run:
-
-```text
-ordinary later Dive call
-  → tracked_tasks shows passive state/elapsed
-
-terminal task
-  → task(get, execution_id) once
-  → inspect result
-  → task(dismiss, execution_id)
-
-explicit cancellation
-  → task(cancel, execution_id)
-```
-
-Do not poll a running worker. `tracked_tasks` is the normal completion-awareness surface.
-
-## Continuation
-
-For the same task, keep using the first returned `conversation_id` to the end; AGY manages its own session/context, and current use keeps ctx roughly in the 10–20% range.
+Durability belongs to the outer Code Mode Execution: use `delivery="auto"` for bounded work, `delivery="task"` when the worker should run alongside other work. Do not create AGY-specific start/status/result/cancel APIs — a published run is read once with `task(get, execution_id)`, cancelled with `task(cancel, ...)`, and closed with `task(dismiss, ...)`. `tracked_tasks` is the normal completion surface; never poll.
 
 ```python
 result = await agy_worker(
@@ -86,34 +41,15 @@ result = await agy_worker(
     cwd=CWD,
     conversation_id=conversation_id,
 )
-result
 ```
 
-An unrelated new task starts a new AGY conversation.
+Keep the first `conversation_id` to the end of one delegated task; an unrelated task starts a new one.
 
 ## Result handling
 
-AGY provides an independent result, not final truth.
-
-```text
-AGY result
-  → Web SOL checks decision-relevant claims/evidence
-  → re-run critical verification when needed
-  → accept / reject / follow up
-```
-
-Keep raw worker detail out of the main context unless it is needed for the decision.
-
-## Boundaries
-
-- `agy_worker` is read-only. Web SOL or another explicitly authorized execution route owns edits.
-- Do not revive the old `/tmp/agy-worker/...` status/final/log protocol for normal read-only delegation.
-- Do not use `task(list)` as a polling loop.
-- Do not invent a child timeout; GPT Dive Runtime owns the worker budget.
-- Do not add a top-level AGY tool merely to remove the one-line Code Mode wrapper unless repeated real usage proves that ceremony is the problem.
+AGY output is independent evidence, not final truth: check decision-relevant claims, re-run critical verification, then accept, reject or follow up. Keep raw detail out of the main context unless the decision needs it.
 
 ## Related
 
 - CLI/runtime reference: `~/wiki/reference/google/agy.md`
-- Design history: `~/wiki/skills/web/agy-worker-adr.md`
-- Legacy/manual edit-capable receiver: `~/wiki/skills/web/agy-worker-recv.md`
+- Capability contract and Runtime budgets: `~/gpt-dive/docs/pydantic/code-mode.md`

@@ -31,8 +31,7 @@ Code search itself belongs to `workflow/search.md`; re-read it before exploring.
 | `/code-review` | standards and spec review since a fixed point, in parallel sub-agents |
 | `/ponytail`, `/ponytail-review`, `/ponytail-audit` | smallest complete change; review a change; audit a whole repo |
 | `/ponytail-debt`, `/ponytail-gain`, `/ponytail-help` | list `shortcut:` debt; show measured savings; quick reference |
-| `/peer-review` | independent multi-model peer review → `skills/web/peer-review.md`, rationale in `skills/web/peer-review-adr.md` |
-| `/handoff`, `/handoff-report`, `/retro` | handoff document; review report for another agent; session retrospective |
+| `/peer-review` | independent multi-model peer review → `skills/web/peer-review.md`, rationale in `skills/web/peer-review-adr.md` || `/handoff`, `/handoff-report`, `/retro` | handoff document; review report for another agent; session retrospective |
 | `/pr` | write a PR body |
 | `/triage`, `/to-questionnaire` | move issues and external PRs through triage; turn an unanswerable decision into a questionnaire |
 
@@ -57,8 +56,7 @@ Code search itself belongs to `workflow/search.md`; re-read it before exploring.
 | `/herdr` | control Herdr panes, tabs and workspaces — only when the user names Herdr |
 | `/youtube-transcript` | turn a YouTube URL into local transcript context |
 | `/system-maintenance` | protect 24/7 market-data collection through reboots; PRE/POST and gap checks |
-| `/agy-worker` | delegate read-only research to Google Antigravity → `skills/web/agy-worker.md`; rationale `skills/web/agy-worker-adr.md`; legacy manual receiver `skills/web/agy-worker-recv.md` |
-| `/update-pydantic`, `/update-gbrain` | upgrade the GPT Dive Pydantic stack; upgrade the GBrain runtime → `skills/web/update-pydantic.md`, `skills/web/update-gbrain.md` |
+| `/agy-worker` | delegate read-only research to Google Antigravity → `skills/web/agy-worker.md` |
 
 ## Setup
 

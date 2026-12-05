@@ -14,14 +14,14 @@ User authority, preferences and working principles. The MCP surface is in `workf
 
 - No file edit or deletion, install, state change, Git commit or push without explicit user permission.
 - Paid model delegation (`agy_worker`, `subagent_call`, `peer_review`) needs its own explicit approval. The agent never picks the model: the user names the alias or model, the agent only recommends by role and cost.
-- Local work runs through the approved `@dive code_mode`. `wsl_exec`, legacy tunnels and other execution paths need separate explicit approval; never route around a failing tool.
+- Local work runs through the approved `@dive code_mode`. `wsl_exec` and other execution paths need separate explicit approval; never route around a failing tool.
 - Never expose tokens or credentials. Approved authentication runs as `creds run <scope> -- ...`; do not open secret files such as `.env`.
 - Announce each `@dive` call in one line: `> 🔎 <main action> · <tool>`. Do not re-print the whole code or payload.
 
 ## Environment and tools
 
 - `~/gpt-dive`, `~/monsoon` and similar are internal projects; `~/ref` holds reference repositories, `~/labs` is for experiments. Check the real path and permission first.
-- `mise` manages tools and versions: Node.js LTS with `pnpm` (`pnpm dlx` for one-offs), Python 3.14 with `uv`/`uvx`; project configuration wins over global. Version choices, updates and cleanup: `workflow/mise.md`.
+- `mise` manages tools and versions: Node.js LTS with `pnpm` (`pnpm dlx` for one-offs), Python 3.14 with `uv`/`uvx`; project configuration wins over global.
 - Find the relevant skill in `skills/INDEX.md` and read its source. A `/skill` the user names is always re-read.
 - Windows-side work (.exe, PowerShell, path or value passing, clipboard, GUI) uses `/win11` → `~/.agents/skills/win11/SKILL.md`. Web-page work uses `/ego-browser-wsl` → `~/.agents/skills/ego-browser-wsl/SKILL.md`, with or without a login.
 

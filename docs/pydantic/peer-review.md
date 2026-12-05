@@ -1,169 +1,41 @@
 # GPT Dive Peer Review
 
-> Status: **Draft / experimental**
-> Updated: 2026-10-08
-> Scope: GPT Dive implementation contract. Workflow policy SSOT is [context/skills/web/peer-review.md](../../context/skills/web/peer-review.md).
+> Implementation contract. Workflow policy belongs in [context/skills/web/peer-review.md](../../context/skills/web/peer-review.md); design rationale in [peer-review-adr.md](../../context/skills/web/peer-review-adr.md).
 
-## Purpose
-
-GPT Dive exposes outer Code Mode `peer_review(...)` as the current peer-review lane:
+## Execution path
 
 ```text
-Web SOL
-  -> code_mode(label="Peer review: …", delivery="task")
-       -> Task / TrackedTasks awareness
-       -> peer_review(alias, prompt, cwd)
-            -> invoke_model_call(peer_review=True)
-                 -> Pydantic Agent
-                 -> independent review
+code_capabilities.peer_review(alias, prompt, cwd?)
+  -> model_call.invoke_model_call(peer_review=True, timeout=child_budget(..., 600s))
+  -> credentialed subprocess: python -m gpt_dive.model_call_worker --worker
+  -> model_call._run_worker -> pydantic_ai.Agent
 ```
 
-Internal `invoke_model_call(..., peer_review=False)` remains available as a tool-less model call primitive. Anthropic-compatible exact model ids may be soft-verified against the provider `/v1/models` listing before inference; OpenAI Codex uses Pydantic AI's official provider contract.
+`invoke_model_call(..., peer_review=False)` remains available internally as a tool-less model call primitive.
 
 ## Implementation ownership
 
-```text
-src/gpt_dive/code_capabilities.py  Code Mode-facing peer_review(...) capability
-src/gpt_dive/model_call.py      worker, reviewer instruction, capabilities, subprocess, usage
-src/gpt_dive/model_registry.py  provider/model routing + model output-token metadata
-```
-
-Do not duplicate workflow policy here. Packet composition, approval gates, resend rules, and result consumption belong to the Wiki skill.
+- `src/gpt_dive/code_capabilities.py` — `peer_review(...)` capability registration and 600s policy ceiling
+- `src/gpt_dive/model_call.py` — `_PEER_REVIEW_INSTRUCTIONS`, scoped capabilities, cache-break splitting, subprocess invocation
+- `src/gpt_dive/model_call_worker.py` — worker stdin/stdout JSON entrypoint and `AgentRunError` / `ModelHTTPError` error shaping
+- `src/gpt_dive/model_registry.py` — `PROVIDER_ROUTES`, `MODEL_ALIASES`, `/v1/models` soft-check
 
 ## Reviewer runtime
 
-Peer-review mode gives the model scoped Harness capabilities:
+Peer-review mode attaches scoped capabilities rooted at `workspace_dir` (defaulting to Code Mode `CWD`):
 
 ```text
-FileSystem(read/write, root=cwd, secret denies)
-CodeMode
+LocalWorkspace(workspace)
+FileSystem(root_dir=workspace, denied_patterns=..., max_read_chars=256*1024, max_read_lines=256*1024)
+CodeMode()
 ```
 
-They are an **escape hatch**, not the normal packet transport. The normal path does not require the peer to read or write workflow files through model tool turns.
+Instructions direct the model to treat the supplied prompt packet as primary evidence, return the full review in its final response (persisted host-side by Code Mode), and use file tools only when a material gap blocks judgment.
 
-The reviewer instruction stays deliberately small: use the supplied packet as primary evidence, return the complete review in the final response, and use tools only when a material evidence gap genuinely blocks judgment.
+## Routing, tokens, and cache
 
-## Two-file transport
-
-Canonical workflow state is exactly:
-
-```text
-peer_packet.md  -> complete accumulated input
-peer_answer.md  <- latest answer only
-```
-
-Normal path:
-
-```text
-host local read peer_packet.md
-        ↓
-peer_review(alias=<approved registry alias | provider:model | provider-default>, prompt=<complete packet>)
-        ↓
-peer final review text
-        ↓
-host local write peer_answer.md
-```
-
-Local packet reads and answer writes add **zero provider round-trips**. In Monty, use `await read_file(...)` (raw by default per ADR 0011) for packet transport. Do not use `Path.read_text()`, `open()`, or other CPython filesystem APIs. Only use `read_file(..., line_numbers=True)` when formatted line-number inspection is explicitly required.
-
-For another round:
-
-```text
-peer_answer.md -> append to peer_packet.md
-peer_answer.md -> delete
-new evidence/question -> append to peer_packet.md
-resend the complete peer_packet.md
-```
-
-There is no round-file tree, recovery state, reconstructed conversation, or additional history store.
-
-## Why host-local output write
-
-A 2026-08-21 live low-cost peer-model test first let the reviewer write the output file itself. The model returned `completed`, but `peer_answer.md` did not exist afterward:
-
-```text
-model             claude-haiku-4-5
-provider requests 3
-input tokens      9,197
-output tokens       732
-model final        completed
-answer file        missing
-```
-
-The normal path was therefore simplified: the reviewer returns review text; outer Code Mode persists it locally.
-
-With that change, the same live route used one provider request:
-
-```text
-Round 1
-provider requests 1
-input tokens      2,584
-output tokens       177
-result             correct rejection of price + qty vs required price * qty
-
-Round 2 after answer -> packet rollover
-provider requests 1
-input tokens      2,845
-output tokens       191
-result             correctly updated judgment after requirement changed to price + qty
-```
-
-This is the current acceptance evidence for the two-file transport.
-
-## Token settings
-
-Peer review does not set a default `max_tokens` or `UsageLimits.output_tokens_limit`: the Pydantic AI model and provider determine request defaults. The outer `peer_review(...)` capability does not expose a caller-supplied token limit.
-
-Other model call interfaces may pass an explicit `output_tokens_limit` to Pydantic AI `UsageLimits`; no model-specific limit is automatically injected.
-
-## Current peer aliases
-
-## Reviewer selection boundary
-
-The user chooses the provider and model. SOL resolves that choice before approval without substitution. The current outer capability accepts one `alias` argument: a registry alias, `provider:model`, or provider default. For exact user-selected routes, prefer `provider:model`. Anthropic-compatible routes may soft-check `/v1/models`; OpenAI Codex uses Pydantic AI's official subscription provider contract.
-
-## Cache
-
-Cache behavior is provider economics, not workflow architecture.
-
-- Kunavo has shown useful repeated-prefix cache reuse in local testing.
-- AIAPIFLOW previously showed unreliable useful-prefix reuse.
-- A cache hit may reduce cost, but a miss does not trigger recovery/fallback logic.
-
-The two-file workflow stays the same either way. Current provider economics belong in the user/provider docs and provider-lab evidence.
-
-## Canonical outer Code Mode shape
-
-The Wiki skill owns the full commented sample. Implementation shape is:
-
-```python
-packet = await read_file(path="peer_packet.md")
-if not packet.strip():
-    raise RuntimeError("peer_packet.md is empty")
-
-# The Wiki workflow re-checks the recorded packet identity before this call.
-result = await peer_review(
-    alias="provider:model",  # or an explicitly approved registered alias
-    prompt=packet,
-    cwd=CWD,
-)
-
-# Persist outside the paid call after inspecting the returned result shape.
-```
-
-The actual paid route runs only in an outer `code_mode(label="Peer review: …", delivery="task")` call after the skill's provider/model preflight and explicit user approval gate. The outer call returns the Execution's single `execution_id`; Web SOL continues its own work and ordinary GPT Dive traffic surfaces the review through TrackedTasks. `task(get)` reads the result non-destructively, `task(cancel)` is the explicit cancellation path, and `task(dismiss)` removes terminal awareness after handling. No peer-review-specific tracker or execution runtime is added. `peer_review` has no caller-supplied timeout; exact capability ceilings and child budgets are Runtime-owned and must be read from the current live contract rather than copied into workflow docs.
-
-## Failure semantics
-
-- No provider/model fallback.
-- No synchronous fallback for `/peer-review`.
-- Preserve full failure diagnostics from `peer_review(...)`.
-- `finish_reason == "length"` is reported as truncated / unsuccessful.
-- Secret/credential paths remain denied inside the peer FileSystem.
-- Missing evidence should normally become a focused next-packet request rather than an automatic exploratory premium loop.
-
-## References
-
-- Workflow SSOT: [context/skills/web/peer-review.md](../../context/skills/web/peer-review.md)
-- Design rationale: [context/skills/web/peer-review-adr.md](../../context/skills/web/peer-review-adr.md)
-- Model routing: `~/gpt-dive/src/gpt_dive/model_registry.py`
+- `alias` accepts a `MODEL_ALIASES` entry, `provider:model`, `provider/model`, or a `PROVIDER_ROUTES` name for its `default_model` (`openai-codex` requires an explicit model).
+- Explicit Anthropic-compatible routes soft-check `/v1/models` via `verify_provider_model` before `Agent.run`; if checked and missing, the worker returns `ok=False` with `available_models`.
+- `peer_review` sets no `max_tokens` or `UsageLimits.output_tokens_limit`; `finish_reason == "length"` sets `ok=False` and `truncated=True`.
+- For `micu` / `micu-opus` with `claude-opus-5`, prompts containing `\n<!-- GPT_DIVE_PEER_CACHE_BREAK -->\n` split into `[stable_base, CachePoint(ttl="5m"), round_delta]`.
+- No provider/model fallback or retry exists on failure; secret/credential paths stay denied.

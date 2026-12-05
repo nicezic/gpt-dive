@@ -1,44 +1,30 @@
 # GPT Dive Pydantic Providers
 
-This page records **GPT Dive provider/model integration roles and adapter ownership**, not general provider product documentation or cross-Orchestra routing policy. Verify live model names/auth behavior before consequential changes.
+Records GPT Dive provider/model routing in `src/gpt_dive/model_registry.py` and `src/gpt_dive/agy_worker.py`.
 
-## Current model aliases used by Dive work
+## Registered aliases (`MODEL_ALIASES`)
 
-| Alias | Provider path | Model family | Intended role |
+| Alias | Provider route | Exact model | Credential env / auth |
 |---|---|---|---|
-| `m3` | MiniMax Anthropic-compatible | MiniMax-M3 | high-quota evidence analyst/controller; prefer bounded tool-less review over autonomous multi-tool loops |
-| `astra6` | OpenAI Codex subscription | `gpt-6-astra` | premium review / coding |
-| `sol6` | OpenAI Codex subscription | `gpt-6.1-sol` | main high-performance review / coding |
-| `terra5` | OpenAI Codex subscription | `gpt-5.6-terra` | balanced review / coding |
-| `luna6` | OpenAI Codex subscription | `gpt-6-luna` | fast, low-cost review / coding |
-| `opus-5-micu` | Micu, Anthropic-compatible | `claude-opus-5` | independent reviewer route |
-| `muse-free` | `opencode-zen` | `muse-spark-1.3-contributor-free` | free OpenAI Responses route |
+| `astra6` | `openai-codex` | `gpt-6-astra` | Codex subscription |
+| `sol6` | `openai-codex` | `gpt-6.1-sol` | Codex subscription |
+| `terra5` | `openai-codex` | `gpt-5.6-terra` | Codex subscription |
+| `luna6` | `openai-codex` | `gpt-6-luna` | Codex subscription |
+| `opus-5-micu` | `micu` | `claude-opus-5` | `MICU_OPUS_API_KEY` |
+| `ds` | `micu-ds` | `deepseek-v4-pro-0813` | `MICU_DS_API_KEY` |
+| `kimi` | `micu-kimi` | `kimi-k3` | `MICU_KIMI_API_KEY` |
+| `glm` | `micu-glm` | `glm-5.3` | `MICU_GLM_API_KEY` |
+| `grok` | `micu-grok` | `grok-4.6` | `MICU_GROK_API_KEY` |
+| `vip4` | `micu-vip4` | `deepseek-v4-pro-0813` | `MICU_VIP4_API_KEY` |
+| `m3` | `minimax` | `MiniMax-M3` | `MINIMAX_API_KEY` |
+| `muse-free` | `opencode-zen` | `muse-spark-1.3-contributor-free` | `OPENCODE_GO_API_KEY` |
 
-The alias layer hides provider URL/key/model-name details from Monty orchestration code. Anthropic-compatible exact-model routes may soft-check their authenticated `/v1/models` catalog before inference. OpenAI Codex authentication and transport are owned by Pydantic AI's official `openai-codex` provider.
+`PROVIDER_ROUTES` also registers `micu-opus` (alias of `micu`). `agy_worker` runs separately via `~/.local/bin/agy` (`DEFAULT_MODEL = "gemini-3.8-flash-high"`).
 
-## Adding an Anthropic-compatible provider
+## Transports and credentials
 
-Provider connection info lives in one table, `PROVIDER_ROUTES` in `src/gpt_dive/model_registry.py`; alias members derive their route from it and exact-model callers read it directly.
-
-1. Add one entry: `"name": ProviderRoute(credential_env="NAME_KEY", base_url="https://...")`.
-2. Export the key through `creds` so only the spawned worker sees it.
-3. Optional: add an entry in `MODEL_ALIASES` if the provider should serve alias lanes (`peer_review`/`subagent`); exact-model peer review needs no alias.
-4. Probe `/v1/models` once to confirm the exact model id and record it here.
-
-Removing or rotating a provider is the same table plus the credential store. Subscription transports (Codex) are separate and unaffected.
-
-## Pydantic adapters
-
-- Micu / MiniMax compatible paths use Pydantic's Anthropic-compatible provider/model interfaces where verified.
-- Let upstream ModelProfile and request defaults handle model capabilities and token settings. Apply UsageLimits only when a caller explicitly supplies a token budget; peer review does not force max_tokens.
-- OpenCode Go was removed after its subscription ended; OpenCode Zen retains the free muse-free alias. Its OPENCODE_GO_API_KEY env name is legacy; it still requires a valid Zen key, and free availability is not guaranteed.
-- Do not send private repository contents to free/contributor models before reviewing their data-training and retention policy.
-- GPT Dive consumes official stable `pydantic-ai-slim`; subscription-backed Codex aliases use Pydantic AI's official `OpenAICodexModel` / `OpenAICodexProvider`.
-
-## Credentials
-
-For local AI calls prefer `creds run ai -- ...` so provider secrets are injected only into the child process that needs them. Do not expose secret values to Monty `CAPABILITIES`, model prompts, Wiki, logs, or diagnostics.
-
-## Evidence
-
-Provider compatibility probes/history remain under `~/labs/pydantic-ai-harness-course/playground/provider_compat/`. Live compatibility must be rechecked when provider or Pydantic versions change.
+- `micu*` (`https://www.micuapi.ai`) and `minimax` (`https://api.minimax.io/anthropic`) use Pydantic AI's `AnthropicModel` / `AnthropicProvider` (`anthropic-compatible`); exact-model peer review soft-checks `/v1/models`.
+- `opencode-zen` (`https://opencode.ai/zen/v1`) uses `OpenAIResponsesModel` / `OpenAIProvider` (`openai-responses-compatible`) and reads legacy env name `OPENCODE_GO_API_KEY`.
+- `openai-codex` uses `pydantic_ai.models.openai_codex.OpenAICodexModel` (`codex-subscription`, default `gpt-5.6-terra`).
+- `pydantic-ai-slim` ModelProfile and request defaults govern token settings unless a caller explicitly passes `output_tokens_limit` to `UsageLimits`.
+- Workers receive credentials via `worker_subprocess.credentialed_python_worker` (e.g. `creds run ai -- ...` when set); `run_command` and `subagent_worker` shell environments strip `LLM_API_KEY_ENV_PATTERNS`, `MINIMAX_*`, `MICU_*`, and `OPENCODE_*`.

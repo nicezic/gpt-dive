@@ -14,7 +14,7 @@ The reading order is exactly `bootstrap/preload.json`: **intro â†’ USER_RULES â†
 
 ## Long jobs and polling
 
-A request that runs ~100 s or longer, polls every N seconds, asks for an ETA, or may lose its reply goes through the background-Task handling in `workflow/code-mode.md` before it starts. Check for an existing `execution_id` and for real progress metrics first, and promise only reporting you can actually deliver. Local periodic logs and ChatGPT-side periodic updates are different features; never promise automatic reporting or an ETA you cannot measure.
+A request that runs ~100 s or longer, polls every N seconds, asks for an ETA, or may lose its reply goes through the background-Task handling in `workflow/code-mode.md` before it starts. Check for an existing `execution_id` and real progress metrics first, promise only reporting you can deliver, and never promise automatic chat updates after a turn ends.
 
 ## Who owns what
 
